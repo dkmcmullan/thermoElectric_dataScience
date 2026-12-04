@@ -30,7 +30,8 @@ How does water use (withdrawal and consumption, gal/MWh) at US thermoelectric pl
 - **Workflow (Dec 4):** private GitHub repo `dkmcmullan/thermoElectric_dataScience`, notebooks-first. Davis writes all notebook code; Claude explains, reviews and suggests.
 - **Join key (Dec 4):** Plant ID (+ month). Utility ID kept only as a consistency check, since each plant has exactly one utility.
 - **Grain (Dec 4):** one row = one plant in one month. Why: heat rate (MMBtu/MWh) and water intensity (gal/MWh) both need fuel, generation and water at the same level, and plant-month avoids having to guess how to split generation across cooling systems. Consequence: water must be de-duplicated to one value per cooling system per month *before* summing to the plant. Plants with mixed cooling types need a flag.
-- _Pending:_ missing-value and unit handling.
+- **Sheets loaded (Dec 4):** Detail; EIA-923 Page 1 Generation and Fuel (main source for plant-month net gen + fuel MMBtu → heat rate, since Detail's steam-turbine gen column is ~65% blank); 8D Cooling System Information (intake temps). Left out for now: Puerto Rico sheets (EIA flags as incomplete), Energy Storage, Stocks, Fuel Receipts, Sched 6–7, 8A–C.
+- _Pending:_ header rows, missing-value and unit handling.
 
 ## 5. Open questions
 - What does EIA-923 add that the Detail table lacks? Candidates: 8D intake temperatures (season/heat effect), plant-level net gen to cross-check, balancing authority.
