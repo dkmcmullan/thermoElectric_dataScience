@@ -35,7 +35,14 @@ How does water use (withdrawal and consumption, gal/MWh) at US thermoelectric pl
 - **Efficiency metric (Dec 4):** heat rate = `Elec_MMBtu / Netgen` (MMBtu/MWh), not `Tot_MMBtu`. Tot_MMBtu includes fuel for useful thermal output at CHP plants, which would make them look falsely inefficient. *Assumption to state in report:* we rely on EIA's reported split of CHP fuel between electricity and heat.
 - _Pending:_ wide→long reshape of months (pd.melt), header rows for other sheets, missing-value and unit handling.
 
+### Findings from the Page 1 reshape walkthrough (Dec 4, example: Barry, plant 3)
+- Combined-cycle plants split across CT (fuel) and CA (steam half, ~1/3 of MWh, almost no fuel); must be summed for a sensible heat rate.
+- Negative net generation occurs (idle units drawing station power, e.g. Barry coal ST Feb −4,538 MWh). Needs a rule before computing heat rate.
+- Plant Id 99999 = "State-Fuel Level Increment" (268 rows, state-level estimates), not a real plant → drop.
+
 ## 5. Open questions
+- Which prime movers count as "thermal" when aggregating Page 1 to plant-month?
+- How to handle negative or near-zero net generation in heat rate?
 - What does EIA-923 add that the Detail table lacks? Candidates: 8D intake temperatures (season/heat effect), plant-level net gen to cross-check, balancing authority.
 - Generation-weight state comparisons.
 - Plant lat/long (EIA-860) for plant-level water stress, later.
