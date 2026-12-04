@@ -1,0 +1,47 @@
+# Work Summary: EIA 2024 Thermoelectric Water Use vs. Efficiency
+
+Running log of decisions, findings and open questions. Kept up to date as we go, to feed the 2–3 page report and the 10–15 min presentation.
+
+**Presentation date: December 8** (per the rubric's schedule).
+
+---
+
+## 1. Research question (draft)
+How does water use (withdrawal and consumption, gal/MWh) at US thermoelectric plants relate to thermal efficiency (heat rate), fuel type and cooling technology in 2024?
+- *Bonus, later:* do water-stressed states choose water-saving cooling, and what efficiency penalty does that bring?
+
+## 2. Data
+| File | What it is | Grain |
+|---|---|---|
+| Cooling_Boiler_Generator_Data_Detail_2024 | Core table: generation, fuel MMBtu, water withdrawal/consumption, cooling type, water source | generator × boiler × cooling system × month, 82,896 rows |
+| EIA-923 Sched 2–5 | Generation & fuel by plant/prime mover/fuel; boiler fuel; generator net gen; fuel receipts; plant frame | mostly plant × prime mover × fuel, months as **wide** columns |
+| EIA-923 Sched 8 | 8D cooling: monthly flow rates, volumes, **intake/discharge temps**; 8A–C byproducts, emissions controls | plant × cooling ID × month (8D) |
+| EIA-923 Sched 6–7 | Annual source & disposition (station use, sales) | plant × year |
+
+## 3. Data facts checked so far (Dec 4)
+- Detail table: 924 plants, 456 utilities. **Every plant has exactly one Utility ID**, so Plant Code alone identifies a plant; Utility ID is a consistency check, not extra information.
+- Rows per plant-month: median 4, max 180 (one row per generator/boiler/cooling combination).
+- **Double-counting trap:** water volume is repeated on every row that shares a cooling system. In all 6,378 cooling-system-months with more than one row, the value is identical. Summing water naively over rows would overcount.
+- Blank cells are stored as a single space `' '`, and 923 files use `'.'` for missing. Both must become real NaN.
+- Missing share (Detail): net gen from steam turbines 65%, total fuel MMBtu 23%, water withdrawal 35%, water consumption 39%. Some of this is structural (e.g. combined-cycle units report gen in other columns), not truly missing.
+- Technology mix (rows): NG combined cycle 49k, coal steam 16.5k, NG steam 9.9k, biomass 2.4k, nuclear 1.6k.
+
+## 4. Decisions (agreed with Davis)
+_None yet. Pending discussion:_
+- Workflow / repo setup
+- Join keys and the grain (level of detail) of the merged table
+- Missing-value and unit handling
+
+## 5. Open questions
+- What does EIA-923 add that the Detail table lacks? Candidates: 8D intake temperatures (season/heat effect), plant-level net gen to cross-check, balancing authority.
+- Generation-weight state comparisons.
+- Plant lat/long (EIA-860) for plant-level water stress, later.
+
+## 6. Earlier quick findings (from project_notes.md, unverified)
+Consumption/withdrawal ratio by state: NM 96%, UT 93%, AZ 48%, CO 30%, NV 10% vs. TX 2.4%, CA 1.9%, IL 1.9%, FL 1.7%. Southwest dominated by recirculating towers; NV 7 of 14 plants dry-cooled. Not generation-weighted; CA skewed by coastal saline water.
+
+## 7. Report / presentation mapping (rubric)
+- Problem & Data (4): sections 1–3
+- Methods (6): join + cleaning decisions (section 4) with stated assumptions
+- Results & Metrics vs. baseline (6 / 10 in talk): TBD — need a baseline (e.g. predict water intensity by cooling-type mean only)
+- Code (30): clean, documented, reproducible; validation and baseline
