@@ -40,6 +40,18 @@ How does water use (withdrawal and consumption, gal/MWh) at US thermoelectric pl
 - Negative net generation occurs (idle units drawing station power, e.g. Barry coal ST Feb −4,538 MWh). Needs a rule before computing heat rate.
 - Plant Id 99999 = "State-Fuel Level Increment" (268 rows, state-level estimates), not a real plant → drop.
 
+### Page 1 reshape done (Dec 4)
+- Dropped plant 99999 (state-level estimates, 268 rows) and plant 8825 (no operator/state, all zeros). Filled Nuclear Unit Id NaN→0 (pivot drops NaN index rows).
+- ID columns (unique per wide row, asserted): Plant Id, Operator Id, Plant State, CHP flag, Nuclear Unit Id, Prime Mover, Fuel Code. Without Nuclear Unit Id 40 rows collide; without CHP flag 15 more (plants that changed CHP status mid-year).
+- melt (24 month columns: Netgen, Elec_MMBtu) → split label into measure + month → month name→number → `pivot` (not pivot_table: pivot errors on duplicates instead of silently averaging). Result: 212,340 rows = 17,695 × 12.
+- ~3,590 rows have NaN in both measures (the empty CHP-status duplicate rows).
+
+### Join checks (Dec 4)
+- 795 of 924 Detail plants appear in Page 1. The other 129 are absent from the raw Page 1 too; they are retired/planned/standby plants with zero fuel and zero water in Detail → safe to drop.
+- Utility ID (Detail) = Operator Id (Page 1) for all 795 matched plants. 0 mismatches.
+- 2024 totals at matched plants by prime mover (TWh / million MMBtu): ST 1,575/16,658; CT 902/9,213; CA 477/599; CS 96/669; GT 35/374; IC, CP, PV, HY, BA ~0–1.
+- Note: EIA reports notional (fossil-equivalent) MMBtu for PV/hydro, not real fuel.
+
 ## 5. Open questions
 - Which prime movers count as "thermal" when aggregating Page 1 to plant-month?
 - How to handle negative or near-zero net generation in heat rate?
