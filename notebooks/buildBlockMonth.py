@@ -274,7 +274,5 @@ def buildAllYears(years=None, rawDir=RAW_DIR):
 
 if __name__ == '__main__':
     blockMonthAll = buildAllYears()
-    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    outPath = PROCESSED_DIR / 'blockMonth_allYears.csv'
-    blockMonthAll.to_csv(outPath, index=False)
-    print(f'Saved {len(blockMonthAll):,} rows x {blockMonthAll.shape[1]} columns to {outPath}')
+    blockMonthAll.to_pickle('../data/processed/blockMonth_allYears.pkl')
+    print(f'Saved {len(blockMonthAll):,} rows x {blockMonthAll.shape[1]} columns to ../data/processed/blockMonth_allYears.pkl')
