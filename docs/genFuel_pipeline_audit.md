@@ -62,6 +62,6 @@ For each step: **what it does**, **what it emphasizes**, **what it discards**, a
   - Operator Id and Plant State: Operator Id was a check (0 mismatches). State will come from Detail.
   - ⚠️ **CHP flag: lost here, and probably shouldn't be.** 490 of 1,451 blocks are CHP at least part of the year. Their heat rate relies on EIA's fuel split between electricity and heat. Suggest keeping `isCHP` (any 'Y' in the block) as a feature.
 
-## Still open on genFuel (not discarded, just undecided)
-- 2,285 block-months with Netgen = 0, 265 negative, 145 NaN. A rule is needed before computing heat rate.
-- Heat-rate sanity bounds (e.g. drop < ~5 or > ~20 MMBtu/MWh?).
+## Resolved after merge (see work_summary.md, step 5)
+- Grain became plant × cycle block × month (cycle: CC / steam / shared); `isCHP` kept.
+- Netgen < 0 dropped; zero denominators give NaN metrics; CHP and low-output months kept with flags; efficiency = Netgen × 3.412 / Elec_MMBtu.
