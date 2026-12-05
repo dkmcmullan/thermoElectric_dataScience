@@ -35,6 +35,14 @@ Target table `plantMonth`: Plant | Month | State | cooling type | water type | N
 6. Analysis: EDA plots; baseline (cooling-type means); model (+ heat rate, fuel, month/temp) with validation; GT/IC zero-water comparison
 Schedule: Sat preprocessing · Sun analysis · Mon figures/report/slides · Tue AM rehearse · Tue Dec 8 present.
 
+## Handoff: preprocessing complete (Dec 5, 3 PM ET)
+- Notebook `notebooks/dataMergingAndPreProcessing.ipynb` runs top to bottom (verified at commit 143d829).
+- Final table `blockMonth`: **8,698 rows × 17 columns**, one row per plant × cycle block (CC / steam / shared) × month. Columns: Plant Id, cycle, Month, Netgen, Elec_MMBtu, primaryFuel, isCHP, withdrawal, consumption (million gal), coolType, waterType, state, thermalEfficiency (8,432 non-null), withdrawalIntensity and consumptionIntensity (gal/kWh; 7,232 / 7,239), intakeTempAvg / intakeTempMax (°F; 4,631).
+- No negative Netgen, no negative efficiency, no infinities, no duplicate keys.
+- Kept with flags for the analysis to decide: CHP blocks (efficiency looks inflated), low-output/startup months. Planned robustness checks: with/without CHP, with/without low-output months.
+- Still available for later: `genFuelThermal` (GT/IC zero-water comparison group), `genFuelMonthly` (all prime movers, for state system intensity), `genFuelRaw` (NERC region, balancing authority, sector).
+- Next thread: analysis (EDA plots on log scale for water, baseline = cooling-type/plant-type means, model with efficiency, fuel, cycle, month/intake temp, validation, GT/IC comparison).
+
 ## 1. Research question (draft)
 How does water use (withdrawal and consumption, gal/MWh) at US thermoelectric plants relate to thermal efficiency (heat rate), fuel type and cooling technology in 2024?
 - *Bonus, later:* do water-stressed states choose water-saving cooling, and what efficiency penalty does that bring?
