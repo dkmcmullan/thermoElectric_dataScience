@@ -29,7 +29,8 @@ Target table `plantMonth`: Plant | Month | State | cooling type | water type | N
 3. Merge (Dec 5): genFuelBlockMonth ⟷ detailBlockMonth on Plant Id/Plant Code + cycle + Month, validate one_to_one. Outer-merge diagnostic: both 8,864 (3,027 TWh; 7,276 with withdrawal and Netgen > 0); genFuel-only 8,452 (718 plants, 166 TWh = 5%, steam plants without cooling data); detail-only 279 (24 plants, incl. 2 'other'-cycle plants). Proposed: keep 'both' as `blockMonth`.
 3b. coolTemp → coolTempBlockMonth (optional, after core table works)
 4. Merge one-to-one → plantMonth
-5. Final cleaning: negative/near-zero gen, impossible heat rates, missing water
+4. Metric change (Dec 5, Davis): use **thermal efficiency** = Netgen × 3.412 / Elec_MMBtu (1 MWh = 3.412 MMBtu) instead of heat rate (more familiar to audience). Merge done inner (Davis's call): blockMonth 8,864 rows.
+5. Final cleaning (proposed Dec 5, awaiting Davis): (1) drop Netgen ≤ 0 / Elec_MMBtu ≤ 0 / NaN: 472 → 8,392; (2) exclude CHP blocks from efficiency: 975 → 7,417 (CHP medians impossible: other steam 65%, gas shared 80%; non-CHP sensible: coal steam 31%, gas steam 29%, gas CC 47%, nuclear 33%, other steam 24%) → limitation in report; (3) keep efficiency 15–65%: 97 dropped (94 below 15%, median Netgen ~950 MWh = startup/standby) → 7,320 block-months, 642 plants; (4) water intensity NaN where consumption > withdrawal (33) or < 0 (1); (5) keep water tails, analyze on log scale. Medians: ON withdrawal ≈ 47,000 gal/MWh, consumption ≈ 0; RI ≈ 280 / 230; DC 0. ~6,300 block-months with each intensity.
 6. Analysis: EDA plots; baseline (cooling-type means); model (+ heat rate, fuel, month/temp) with validation; GT/IC zero-water comparison
 Schedule: Sat preprocessing · Sun analysis · Mon figures/report/slides · Tue AM rehearse · Tue Dec 8 present.
 
