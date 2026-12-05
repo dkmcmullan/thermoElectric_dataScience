@@ -61,6 +61,13 @@ How does water use (withdrawal and consumption, gal/MWh) at US thermoelectric pl
 ### DataFrame naming convention (Dec 5)
 `source` + `Stage`, where the stage names the grain. Sources: `detail` (Cooling/Boiler/Generator Detail), `genFuel` (923 Page 1), `coolTemp` (923 Sched 8D). Stages: Raw → Clean → Long → Monthly → Thermal → PlantMonth; final merged table `plantMonth`. Rules: never reuse a name for a different grain; never modify `Raw`. Merge only after each source is at plant-month (a merge before aggregating is many-to-many: Barry Jan 5 × 19 = 95 rows; 267k rows overall).
 
+### GT/IC debate (Dec 5, pending Davis's call)
+- Davis: GT/IC are thermal engines; excluding them for using no water seems wrong.
+- Counterpoints: CC is included because CT+CA share one steam cycle and condenser; a co-located GT shares nothing with the steam unit's cooling. Adding GT MWh would dilute water/MWh and blend heat rates. 910 of 1,090 GT plants (131 of 166 TWh) and 1,457 of 1,493 IC plants are not in the Detail table (no cooling system).
+- Rough 2024 heat rates (MMBtu/MWh): standalone GT ≈ 9.5 (zero water), ST ≈ 10.6, combined cycle (CT+CA) ≈ 7.1. → GT/IC as a **zero-water comparison group / baseline** (rubric needs a baseline).
+- Proposed: `genFuelThermal` keeps all 6 movers (minus GEO/SUN/WH/PUR fuels); `genFuelSteamCycle` = ST/CT/CA/CS for the plant-month water merge.
+- Also noticed: 176 plants with CA (combined-cycle steam) are not in the Detail table. Check whether EIA's cooling reporting has a size threshold (limitation to state).
+
 ## 5. Open questions
 - How to handle negative or near-zero net generation in heat rate?
 - What does EIA-923 add that the Detail table lacks? Candidates: 8D intake temperatures (season/heat effect), plant-level net gen to cross-check, balancing authority.
