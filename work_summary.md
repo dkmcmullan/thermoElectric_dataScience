@@ -26,7 +26,8 @@ Target table `plantMonth`: Plant | Month | State | cooling type | water type | N
    - Shared handling: detailClean gets `cycle` (np.select); sharedPlants = plants where a cooling system has >1 cycle (21); relabel 'shared' on both sides. genFuel → 17,316 rows (10,584 steam, 6,492 CC, 240 shared). 2 Detail plants cycle 'other' (GT/solar cooling only) drop at merge.
    - (superseded) Proposed rules: DC none → 0; 0 hours none → 0; ON/OC missing consumption → 0 (stated assumption); towers missing withdrawal → NaN; block value NaN if any operating system still NaN.
    - Bug: tableCleanup leaves double spaces (8D 'Withdrawal Volume  (million gallons)'). Fix with str.replace(r'\s+', ' ', regex=True).
-3. coolTemp → coolTempPlantMonth (optional)
+3. Merge (Dec 5): genFuelBlockMonth ⟷ detailBlockMonth on Plant Id/Plant Code + cycle + Month, validate one_to_one. Outer-merge diagnostic: both 8,864 (3,027 TWh; 7,276 with withdrawal and Netgen > 0); genFuel-only 8,452 (718 plants, 166 TWh = 5%, steam plants without cooling data); detail-only 279 (24 plants, incl. 2 'other'-cycle plants). Proposed: keep 'both' as `blockMonth`.
+3b. coolTemp → coolTempBlockMonth (optional, after core table works)
 4. Merge one-to-one → plantMonth
 5. Final cleaning: negative/near-zero gen, impossible heat rates, missing water
 6. Analysis: EDA plots; baseline (cooling-type means); model (+ heat rate, fuel, month/temp) with validation; GT/IC zero-water comparison
