@@ -1,4 +1,4 @@
-# Work Summary: EIA 2024 Thermoelectric Water Use vs. Efficiency
+# Work Summary: EIA Thermoelectric Water Use vs. Efficiency (2014–2024)
 
 Running log of decisions, findings and open questions. Kept up to date as we go, to feed the 2–3 page report and the 10–15 min presentation.
 
@@ -34,6 +34,15 @@ Target table `plantMonth`: Plant | Month | State | cooling type | water type | N
 5. Final cleaning (AGREED Dec 5): (1) drop Netgen < 0 (132) and NaN (34) → 8,698 rows; (2) **keep CHP, flagged** (Davis: don't drop data for possible bias; decide in analysis; show efficiency with/without CHP as a robustness check). CHP medians look impossible (other steam 65%, gas shared 80%), likely because the CHP elec/heat fuel split is estimated, not measured (EIA's exact method not yet confirmed); (3) **keep startup/low-output months** (compare with/without in analysis); zero denominators → metric NaN via .where (266 off months, 40 fuel-but-no-gen months); no negative Elec_MMBtu exists; (4) impossible water (consumption > withdrawal or < 0) moved to the detail processing at cooling-system level (Davis): 56 system-months, 28 plants → W and C set NaN so the block becomes NaN; (5) keep water tails, analyze on log scale. Result: 8,698 block-months; efficiency 8,432; withdrawal intensity 7,232; consumption intensity 7,239; no infinities. **Preprocessing complete.**
 6. Analysis: EDA plots; baseline (cooling-type means); model (+ heat rate, fuel, month/temp) with validation; GT/IC zero-water comparison
 Schedule: Sat preprocessing · Sun analysis · Mon figures/report/slides · Tue AM rehearse · Tue Dec 8 present.
+
+## Multi-year data, 2014–2024 (Dec 5, 4:30 PM ET)
+- Davis added the 2014–2023 EIA files under `data/raw/<year>/`. Claude renamed them all to one pattern: `cooling_detail_<year>.xlsx`, `eia923_sched2_5_<year>.xlsx`, `eia923_sched8_<year>.xlsx`.
+- Format check: Detail and Schedule 8D are identical to 2024 in every year. Page 1 differs only in columns we never use: 2014–2021 have 'AER Fuel Type Code' instead of 'MER Fuel Type Code', and 2014–2017 also lack 'Balancing Authority Code' and 'Respondent Frequency'.
+- `notebooks/buildBlockMonth.py`: the preprocessing notebook copied cell by cell, comments included, into `buildBlockMonth(year)`. The only changes are year-based file paths and a new `year` column. `buildAllYears()` loops over the year folders and stacks the results. Running `python buildBlockMonth.py` writes `data/processed/blockMonth_allYears.csv` (gitignored) in about 6.5 minutes.
+- Result: **102,646 block-months × 18 columns** across 924 plants, and 666 of those plants appear in all 11 years. Every year passes every assert. 2024 reproduces the notebook exactly (8,698 rows).
+- Trends: rows fall from 10,169 (2014) to 8,698 (2024) and plants from 866 to 731, mostly coal retirements. Gas CC median efficiency rises from 46.1% to 47.1%; coal steam falls from 32.0% to 30.8%. Intake-temperature coverage drops from 6,426 to 4,631 rows.
+- `sharedPlants` and `primaryFuel` are worked out within each year, so a plant's cycle or fuel label can change between years (for example, after a coal-to-gas conversion).
+- Validation is now possible out of time, for example training on 2014–2022 and testing on 2023–2024, alongside grouping by plant.
 
 ## Handoff: preprocessing complete (Dec 5, 3 PM ET)
 - Notebook `notebooks/dataMergingAndPreProcessing.ipynb` runs top to bottom (verified at commit 143d829).
