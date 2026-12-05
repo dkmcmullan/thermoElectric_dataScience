@@ -52,8 +52,16 @@ How does water use (withdrawal and consumption, gal/MWh) at US thermoelectric pl
 - 2024 totals at matched plants by prime mover (TWh / million MMBtu): ST 1,575/16,658; CT 902/9,213; CA 477/599; CS 96/669; GT 35/374; IC, CP, PV, HY, BA ~0–1.
 - Note: EIA reports notional (fossil-equivalent) MMBtu for PV/hydro, not real fuel.
 
+### Prime movers & two intensity metrics (Dec 5)
+- **Decision:** plant-month table keeps steam-cycle prime movers only: ST, CT, CA, CS (steam units + both halves of combined cycle). Drops simple-cycle GT, IC engines, PV, hydro, batteries.
+- Why: fuel, generation and cooling water then describe the same machinery. Dropping CT would make combined cycle look impossibly efficient (CA burns ~no fuel).
+- Davis's point: excluding wind/solar changes how arid states look. Resolved as **two metrics**: (1) technology intensity = gal per MWh of thermal gen (current focus); (2) system intensity = gal per MWh of all state generation, from unfiltered Page 1 (later, for water-stress bonus). Wind/solar farms are separate plants not in the Detail table anyway (PV at matched plants = 0.3 TWh).
+- Quick unverified numbers (consumption, gal/MWh thermal vs all gen): NM 487 vs 219; CO 367 vs 186; NV 63 vs 34; CA 118 vs 47; AZ 471 vs 383; FL 264 vs 222. Candidate slide.
+
+### DataFrame naming convention (Dec 5)
+`source` + `Stage`, where the stage names the grain. Sources: `detail` (Cooling/Boiler/Generator Detail), `genFuel` (923 Page 1), `coolTemp` (923 Sched 8D). Stages: Raw → Clean → Long → Monthly → Thermal → PlantMonth; final merged table `plantMonth`. Rules: never reuse a name for a different grain; never modify `Raw`. Merge only after each source is at plant-month (a merge before aggregating is many-to-many: Barry Jan 5 × 19 = 95 rows; 267k rows overall).
+
 ## 5. Open questions
-- Which prime movers count as "thermal" when aggregating Page 1 to plant-month?
 - How to handle negative or near-zero net generation in heat rate?
 - What does EIA-923 add that the Detail table lacks? Candidates: 8D intake temperatures (season/heat effect), plant-level net gen to cross-check, balancing authority.
 - Generation-weight state comparisons.
