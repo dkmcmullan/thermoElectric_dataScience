@@ -7,9 +7,11 @@ Running log of decisions, findings and open questions. Kept up to date as we go,
 ---
 
 ## 0. Roadmap (as of Dec 5)
+**GRAIN CHANGED (Dec 5, Davis's decision):** one row = one plant's **cycle block** (CC vs steam) in one month, not a whole plant-month. Reason: mixed plants (e.g. Barry) blend a CC block and a steam block with very different heat rates (Barry Jan: CC 6.75, steam 11.74 MMBtu/MWh). Water can be split too: only 27 of 1,879 cooling systems serve both cycle types (flag/exclude those). Prime mover itself is too fine (CT and CA share one cooling system). Cycle: CT/CA/CS → CC, ST → steam. Join key: Plant Id + cycle + Month. `ccShare` no longer needed. Names: `...BlockMonth` replaces `...PlantMonth`; per-block `primaryFuel` (fuel group with most MMBtu over the year).
 Target table `plantMonth`: Plant | Month | State | cooling type | water type | Netgen | Elec_MMBtu | withdrawal | consumption | intake temp → heat rate (MMBtu/MWh) and water intensity (gal/MWh).
-1. genFuel → genFuelPlantMonth (in progress)
-2. detail → de-duplicate water per cooling system-month → detailPlantMonth; plant traits; flag mixed cooling
+1. genFuel → genFuelPlantMonth ✓ (Dec 5): genFuelThermal 89,772 rows → genFuelSteam (ST/CT/CA/CS) 47,376 → genFuelPlantMonth 17,064 rows, 1,422 plants. Check: Barry (3) Jan heat rate 7.25 (CA alone 0.1, CT alone 10.1).
+1b. Plant traits (Dec 5, revised after Davis's point): **monthly `ccShare`** (CC share of that month's Netgen) is the model feature, since heat rate is monthly and a CC block that is off makes the plant a steam plant that month (CA cannot run without its CT). Monthly vs annual differs (>0.1) for only 18 mixed plants / 91 plant-months; 19 label flips. 35 plant-months have monthly ccShare outside [0,1] due to negative Netgen → handle with negative-gen rule. Annual traits (`ccShareAnnual`, `primaryFuel`, `plantType`) computed per plant over the full year from genFuelSteam, merged onto genFuelPlantMonth (many_to_one): `ccShare` (share of Netgen from CT/CA/CS), `primaryFuel` (fuel group with most MMBtu: gas/coal/nuclear/other), `plantType` (= primaryFuel + CC if ccShare ≥ 0.5 else steam). 744 pure steam, 527 pure CC, 24 mixed plants; 88.5% of plants >90% one fuel group. Counts: gas CC 533, other steam 323, gas steam 274, coal steam 224, nuclear steam 54, other CC 13, coal CC 1. 122 plants with zero 2024 Netgen have ccShare NaN.
+2. detail (next) → de-duplicate water per cooling system-month → detailPlantMonth; plant traits; flag mixed cooling
 3. coolTemp → coolTempPlantMonth (optional)
 4. Merge one-to-one → plantMonth
 5. Final cleaning: negative/near-zero gen, impossible heat rates, missing water
