@@ -9,6 +9,7 @@ Running log of decisions, findings and open questions. Kept up to date as we go,
 ## 0. Roadmap (as of Dec 5)
 Target table `plantMonth`: Plant | Month | State | cooling type | water type | Netgen | Elec_MMBtu | withdrawal | consumption | intake temp → heat rate (MMBtu/MWh) and water intensity (gal/MWh).
 1. genFuel → genFuelPlantMonth ✓ (Dec 5): genFuelThermal 89,772 rows → genFuelSteam (ST/CT/CA/CS) 47,376 → genFuelPlantMonth 17,064 rows, 1,422 plants. Check: Barry (3) Jan heat rate 7.25 (CA alone 0.1, CT alone 10.1).
+1b. Plant traits (Dec 5, agreed): computed per plant over the full year from genFuelSteam, merged onto genFuelPlantMonth (many_to_one): `ccShare` (share of Netgen from CT/CA/CS), `primaryFuel` (fuel group with most MMBtu: gas/coal/nuclear/other), `plantType` (= primaryFuel + CC if ccShare ≥ 0.5 else steam). 744 pure steam, 527 pure CC, 24 mixed plants; 88.5% of plants >90% one fuel group. Counts: gas CC 533, other steam 323, gas steam 274, coal steam 224, nuclear steam 54, other CC 13, coal CC 1. 122 plants with zero 2024 Netgen have ccShare NaN.
 2. detail (next) → de-duplicate water per cooling system-month → detailPlantMonth; plant traits; flag mixed cooling
 3. coolTemp → coolTempPlantMonth (optional)
 4. Merge one-to-one → plantMonth
