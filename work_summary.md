@@ -6,6 +6,16 @@ Running log of decisions, findings and open questions. Kept up to date as we go,
 
 ---
 
+## 0. Roadmap (as of Dec 5)
+Target table `plantMonth`: Plant | Month | State | cooling type | water type | Netgen | Elec_MMBtu | withdrawal | consumption | intake temp → heat rate (MMBtu/MWh) and water intensity (gal/MWh).
+1. genFuel → genFuelPlantMonth (in progress)
+2. detail → de-duplicate water per cooling system-month → detailPlantMonth; plant traits; flag mixed cooling
+3. coolTemp → coolTempPlantMonth (optional)
+4. Merge one-to-one → plantMonth
+5. Final cleaning: negative/near-zero gen, impossible heat rates, missing water
+6. Analysis: EDA plots; baseline (cooling-type means); model (+ heat rate, fuel, month/temp) with validation; GT/IC zero-water comparison
+Schedule: Sat preprocessing · Sun analysis · Mon figures/report/slides · Tue AM rehearse · Tue Dec 8 present.
+
 ## 1. Research question (draft)
 How does water use (withdrawal and consumption, gal/MWh) at US thermoelectric plants relate to thermal efficiency (heat rate), fuel type and cooling technology in 2024?
 - *Bonus, later:* do water-stressed states choose water-saving cooling, and what efficiency penalty does that bring?
