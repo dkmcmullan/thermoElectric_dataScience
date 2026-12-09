@@ -1,18 +1,10 @@
 """Multi-year version of dataMergingAndPreProcessing.ipynb.
 
-The body of buildBlockMonth() is the notebook's code, copied cell by cell with
-the same comments. The only changes are:
-  * file paths are built from the year instead of hard-coded to 2024
-  * a 'year' column is added to the final table
-  * the cells are indented inside a function, and it returns blockMonth
-
-Usage from a notebook in this folder:
+To use:
     from buildBlockMonth import buildBlockMonth, buildAllYears
     blockMonth2019 = buildBlockMonth(2019)
     blockMonthAll = buildAllYears()
 
-Or from a terminal (writes data/processed/blockMonth_allYears.csv):
-    python buildBlockMonth.py
 """
 import time
 from pathlib import Path
@@ -25,7 +17,6 @@ RAW_DIR = Path(__file__).resolve().parent.parent / 'data' / 'raw'
 PROCESSED_DIR = Path(__file__).resolve().parent.parent / 'data' / 'processed'
 
 
-# ---- notebook helper cell (unchanged) ----
 def tableCleanup(df):
     df.columns = df.columns.str.replace(r'\s+', ' ', regex=True)   # collapse line breaks and repeated spaces to one space
     df.columns = df.columns.str.strip()
@@ -51,7 +42,7 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
     """Run the whole preprocessing notebook for one year and return blockMonth."""
     yearDir = Path(rawDir) / str(year)
 
-    # ---- notebook cell: loading ----
+
     # this is the summarized cooling and power generation data for the year
     detailRaw = pd.read_excel(yearDir / f'cooling_detail_{year}.xlsx', sheet_name='Detail', header=2)
     detailRaw = tableCleanup(detailRaw)
@@ -80,7 +71,7 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
     coolTempRaw = tableCleanup(coolTempRaw)
     assert coolTempRaw.columns.is_unique, "Duplicate column names found in coolTempRaw. Please check the data source."
 
-    # ---- notebook cell: genFuel clean / long / monthly ----
+
     # drop small generator estimates (99999) and plant 8825 (no operator/state, no data)
     genFuelClean = genFuelRaw[(genFuelRaw['Plant Id'] != 99999) &
                                         (genFuelRaw['Operator Id'].notna())].copy()
@@ -110,7 +101,7 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
                      'Nuclear Unit Id', 'Reported Prime Mover', 'Reported Fuel Type Code', 'Month'], columns='Measure', values='value').reset_index()
     assert len(genFuelMonthly) == len(genFuelClean) * 12
 
-    # ---- notebook cell: thermal / steam filtering and block-month sums ----
+
     # Filtering for fuel-burning power plants only.
     thermalBools = genFuelMonthly['Reported Prime Mover'].isin(('ST', 'CT', 'CA', 'CS', 'GT', 'IC'))
     noFuelBools = genFuelMonthly['Reported Fuel Type Code'].isin(('GEO', 'SUN', 'WH', 'PUR'))
@@ -134,7 +125,6 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
                          .reset_index())
     assert not genFuelBlockMonth.duplicated(['Plant Id', 'cycle', 'Month']).any()
 
-    # ---- notebook cell: primary fuel and CHP flag ----
     # primary fuel of each block over the whole year (most MMBtu)
     fuelTotals = genFuelSteam.groupby(['Plant Id', 'cycle', 'fuelGroup'])['Elec_MMBtu'].sum().reset_index()
     primaryFuel = (fuelTotals.sort_values('Elec_MMBtu', ascending=False)
@@ -154,7 +144,7 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
     genFuelBlockMonth = genFuelBlockMonth.merge(chpFlag, on=['Plant Id', 'cycle', 'Month'],
                                                 how='left', validate='one_to_one')
 
-    # ---- notebook cell: water ----
+
     W = 'Water Withdrawal Volume (Million Gallons)'
     C = 'Water Consumption Volume (Million Gallons)'
     # one row per cooling system per month (water is repeated on every generator row)
@@ -171,9 +161,9 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
     # missing-water rules
     noWater = detailCooling[W].isna() & detailCooling[C].isna()
     isDry = detailCooling['coolType'] == 'DC'
-    detailCooling.loc[isDry & noWater, [W, C]] = 0                       # dry cooling uses ~no water
+    detailCooling.loc[isDry & noWater, [W, C]] = 0                       # dry cooling uses no water
     isOnce = detailCooling['coolType'].isin(['ON', 'OC'])
-    detailCooling.loc[isOnce & detailCooling[W].notna() & detailCooling[C].isna(), C] = 0   # once-through: ~no consumption
+    detailCooling.loc[isOnce & detailCooling[W].notna() & detailCooling[C].isna(), C] = 0   
 
     noWater = detailCooling[W].isna() & detailCooling[C].isna()          # recompute after the fills
     notRunning = (detailCooling['Cooling Unit Hours in Service'] == 0) | (detailCooling['Cooling Status'] != 'OP')
@@ -194,7 +184,6 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
                         .reset_index())
     assert not detailBlockMonth.duplicated(['Plant Code', 'cycle', 'Month']).any()
 
-    # ---- notebook cell: intake temperatures ----
     TA = 'Intake Average Temperature (ºF)'
     TM = 'Intake Maximum Temperature (ºF)'
 
@@ -225,7 +214,7 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
                                               how='left', validate='one_to_one')
     assert len(detailBlockMonth) == rowsBefore
 
-    # ---- notebook cell: final merge ----
+    # Final merge
     # This is the MAIN dataframe that will be used for analysis.
     blockMonth = genFuelBlockMonth.merge(detailBlockMonth,
                                          left_on=['Plant Id', 'cycle', 'Month'],
@@ -233,7 +222,6 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
                                          how='inner', validate='one_to_one')
     blockMonth = blockMonth.drop(columns=['Plant Code'])   # duplicate of Plant Id after the merge
 
-    # ---- notebook cell: metrics ----
     blockMonth = blockMonth[blockMonth['Netgen'] >= 0].copy()   # negative = idle units drawing station power
     blockMonth['thermalEfficiency'] = ((blockMonth['Netgen'] * 3.412) / blockMonth['Elec_MMBtu']).where(
         blockMonth['Elec_MMBtu'] > 0
@@ -247,7 +235,7 @@ def buildBlockMonth(year, rawDir=RAW_DIR):
         blockMonth['Netgen'] > 0
     )   # gallons per KWh
 
-    # ---- new for the multi-year version ----
+
     blockMonth.insert(0, 'year', year)   # record which year each row came from
     return blockMonth
 
